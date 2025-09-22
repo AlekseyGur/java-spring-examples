@@ -4,14 +4,67 @@ metadata:
   name: microservice-cfg
   namespace: my-microservice
 data:
-  application.properties: |-
-    management.endpoints.web.exposure.include=health,info,circuitbreakers
-    logging.level.root=INFO
-    logging.level.com.github.resilience4j=DEBUG
-    logging.level.org.springframework.web=DEBUG
-    logging.level.feign=DEBUG
-    logging.level.feign.client=DEBUG
-    logging.level.feign.codec=DEBUG
-    logging.level.org.springframework.cloud.netflix.feign=DEBUG
-    feign.logger.level=FULL
-    feign.client.config.default.loggerLevel=FULL
+  application.yaml: |-
+    greeter:
+      message: "Hello123123123"
+
+    spring:
+      zipkin:
+        base-url: http://zipkin:9411
+        enabled: true
+      
+    management:
+      tracing:
+        enabled: true
+        sampling:
+          probability: 1.0
+      zipkin:
+        tracing:
+          endpoint: http://zipkin:9411/api/v2/spans
+      endpoints:
+        web:
+          exposure:
+            include: health,info,circuitbreakers,metrics
+        health:
+          show-details: always
+    
+    logging:
+      level:
+        root: INFO
+        com.github.resilience4j: DEBUG
+        org.springframework.web: DEBUG
+        feign: DEBUG
+        feign.client: DEBUG
+        feign.codec: DEBUG
+        org.springframework.cloud.netflix.feign: DEBUG
+        org.springframework.cloud.openfeign: DEBUG
+        io.micrometer.tracing: DEBUG
+
+    feign:
+      logger:
+        level: FULL
+      client:
+        config:
+          default:
+            loggerLevel: FULL
+
+
+  # Тут можно указать сразу несколько файлов разных форматов
+  # Но учесть что application.* и bootstrap.* читаются в первую очередь
+  # application.properties: |-
+  #   management.tracing.enabled=true
+  #   management.tracing.sampling.probability=1.0
+  #   management.zipkin.tracing.endpoint=http://zipkin:9411/api/v2/spans
+  #   management.endpoint.health.show-details=always
+  #   management.endpoints.web.exposure.include=*
+  #   logging.level.root=INFO
+  #   logging.level.com.github.resilience4j=DEBUG
+  #   logging.level.org.springframework.web=DEBUG
+  #   logging.level.feign=DEBUG
+  #   logging.level.feign.client=DEBUG
+  #   logging.level.feign.codec=DEBUG
+  #   logging.level.org.springframework.cloud.netflix.feign=DEBUG
+  #   logging.level.org.springframework.cloud.openfeign=DEBUG
+  #   logging.level.io.micrometer.tracing=DEBUG
+  #   feign.logger.level=FULL
+  #   feign.client.config.default.loggerLevel=FULL

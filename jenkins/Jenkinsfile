@@ -1,0 +1,122 @@
+pipeline {
+    agent any
+
+    parameters {
+        choice(name: 'TARGET_ENV',
+                choices: ['dev', 'test', 'prod'],
+                description: 'Куда деплоим?')
+        booleanParam(name: 'MANUAL_DEPLOY',
+                defaultValue: false,
+                description: 'Запуск вручную?')
+    }
+
+    environment {
+        KUBECONFIG = '/home/jenkins/.kube/config'
+        CHART_PATH = 'helm/umbrella'
+        RELEASE_NAME = 'my-release'
+    }
+
+    options {
+        skipDefaultCheckout()
+        timestamps()
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                dir("${env.WORKSPACE}") {
+                    checkout scm
+                }
+            }
+        }
+
+        stage('Run Unit & Contract Tests') {
+            steps {
+                // sh './run-tests.sh'
+                sh 'echo "Done"'
+            }
+        }
+
+        stage('Build JARs') {
+            steps {
+                // sh './run-build.sh'
+                sh 'echo "Done"'
+            }
+        }
+
+        stage('Build Docker Images') {
+            steps {
+                sh '''
+                    eval $(minikube docker-env)
+
+                    docker build --no-cache -t first-service:latest ./services/first-service
+                    docker build --no-cache -t second-service:latest ./services/second-service
+                '''
+            }
+        }
+
+
+        stage('Update Helm Dependencies') {
+            steps {
+                dir("${CHART_PATH}") {
+                    sh 'helm dependency update'
+                }
+            }
+        }
+
+        // stage('Auto Deploy Dev') {
+        //     when {
+        //         allOf {
+        //             expression { params.MANUAL_DEPLOY == false }
+        //             branch 'main'
+        //             expression { params.TARGET_ENV == 'dev' }
+        //         }
+        //     }
+        //     steps {
+        //         script {
+        //             deployToEnv('dev')
+        //         }
+        //     }
+        // }
+
+        stage('Manual Deploy Test/Prod') {
+            when {
+                allOf {
+                    expression { params.MANUAL_DEPLOY == true }
+                    expression { params.TARGET_ENV in ['test', 'prod'] }
+                }
+            }
+            steps {
+                script {
+                    deployToEnv(params.TARGET_ENV)
+                }
+            }
+        }
+    }
+}
+
+def deployToEnv(envName) {
+    def namespace = envName
+    // def valuesFile = "values-${envName}.yaml"
+    // def secretsFile = "secret-values-${envName}.yaml"
+
+    // dir("${CHART_PATH}") {
+    //     sh """
+    //         helm upgrade --install ${RELEASE_NAME} . \
+    //           --namespace ${namespace} \
+    //           --create-namespace \
+    //           -f values.yaml \
+    //           -f ${valuesFile} \
+    //           -f ${secretsFile}
+    //     """
+    // }
+
+    dir("${CHART_PATH}") {
+        sh """
+            helm upgrade --install ${RELEASE_NAME} . \
+              --namespace ${namespace} \
+              --create-namespace \
+              -f values.yaml
+        """
+    }
+}

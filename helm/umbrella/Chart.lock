@@ -1,15 +1,18 @@
 dependencies:
+- name: ingress
+  repository: file://../charts/ingress
+  version: 0.1.0
 - name: common-configs
   repository: file://../charts/common-configs
   version: 0.1.0
 - name: first-service
   repository: file://../charts/first-service
   version: 0.1.0
-- name: ingress
-  repository: file://../charts/ingress
-  version: 0.1.0
 - name: second-service
   repository: file://../charts/second-service
   version: 0.1.0
-digest: sha256:8c3fbb82336cf41d03d7888f84a939669e91217263fc98b1140b6a130f97123d
-generated: "2025-09-11T19:58:05.485374451+03:00"
+- name: zipkin
+  repository: https://openzipkin.github.io/zipkin-helm/
+  version: 0.4.0
+digest: sha256:8b236b3b5b8b285d93bbbc63c86f694cb736ea0eca1e3370364d5f0467301310
+generated: "2025-09-22T13:48:21.567760187+03:00"

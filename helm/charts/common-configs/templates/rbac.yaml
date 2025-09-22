@@ -1,0 +1,39 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: read-endpoints-binding
+  namespace: my-microservice
+subjects:
+  - kind: ServiceAccount
+    name: my-app-sa
+    namespace: my-microservice
+roleRef:
+  kind: Role
+  name: read-endpoints-role
+  apiGroup: rbac.authorization.k8s.io
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: read-endpoints-role
+  namespace: my-microservice
+rules:
+  - apiGroups: [ "" ]  # Core API Group
+    resources:
+      - services
+      - endpoints
+      - pods
+      - configmaps
+      - secrets
+    verbs:
+      - get
+      - list
+      - watch
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: my-app-sa
+  namespace: my-microservice

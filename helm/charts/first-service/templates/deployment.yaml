@@ -13,6 +13,7 @@ spec:
       labels:
         app: {{ .Values.serviceName }}
     spec:
+      serviceAccountName: my-app-sa
       containers:
         - name: {{ .Values.serviceName }}
           image: {{ .Values.image.name }}:{{ .Values.image.tag }}
@@ -34,8 +35,25 @@ spec:
             requests:
               memory: {{ .Values.resources.requests.memory }}
               cpu: {{ .Values.resources.requests.cpu }}
-          envFrom:
-            - configMapRef:
-                name: {{ .Values.configMaps.name }}
-            - secretRef:
-                name: {{ .Values.secrets.name }}
+
+          # Передаём секреты как переменные окружения
+          env:
+            - name: DATABASE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.name }}
+                  key: postgresql.username
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.name }}
+                  key: postgresql.password
+          
+          # Передаём конфиг как файл
+          volumeMounts:
+          - name: config-volume
+            mountPath: /config
+      volumes:
+      - name: config-volume
+        configMap:
+          name: {{ .Values.configMap.name }}

@@ -1,0 +1,33 @@
+server:
+  port: ${SERVER_PORT:80} # ноль - случайный пустой порт
+
+spring:
+  application:
+    name: second-service
+  cloud:
+    kubernetes:
+      client:
+        connect-timeout: 10000ms   # Таймаут подключения к K8S API
+        read-timeout: 10000ms      # Таймаут чтения данных
+      reload:
+        enabled: true #  авто-перезагрузка
+        mode: polling
+        period: 10s
+      discovery: # Сервис Discovery
+        enabled: true # Активируем механизм обнаружения сервисов
+        allNamespaces: false # Ограничиваем сканирование сервисов одним пространством имен
+        serviceNameResolverStrategy: SIMPLE # Простая стратегия разрешения имени сервиса
+
+## Перенесено в ConfigMap (можно оставить и тут) ->
+# management:
+#   tracing:
+#     enabled: true
+#     sampling:
+#       probability: 1.0
+#   zipkin:
+#     tracing:
+#       endpoint: http://zipkin:9411/api/v2/spans
+#   endpoints:
+#     web:
+#       exposure:
+#         include: health,info,metrics

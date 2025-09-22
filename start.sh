@@ -8,12 +8,14 @@
 # ставим helm:
 # snap install helm --classic
 
+
 # создаём jar файлы
 sh mvnw clean package
 
 # запускаем готовую систему kubernates
 minikube start
 minikube addons enable ingress
+minikube dashboard
 
 # В отдельном терминале прописываем переменные окружения 
 # minikube для доступа через docker команду
@@ -28,13 +30,24 @@ docker build -t second-service:latest ./services/second-service
 # создать пространство имен
 kubectl create namespace my-microservice
 
+# Установка zipkin: https://github.com/openzipkin/zipkin-helm
+# helm repo add zipkin https://zipkin.io/zipkin-helm
+# helm repo update
+# helm install zipkin zipkin/zipkin -n my-microservice
+
+# Проброс порта
+kubectl port-forward deployment/zipkin 9411:9411 -n my-microservice
+# kubectl port-forward pod/my-release-zipkin-89ffcbd97-rq899 9411:9411 -n my-microservice
+
 # готовим helm umbrella
-helm dependency update helm/umbrella/.
-helm lint helm/umbrella/.
+helm dependency update helm/umbrella/. -n my-microservice
+helm lint helm/umbrella/. -n my-microservice
 
 # вместо my-release можно поставить любое название
-helm install my-release helm/umbrella/.
-helm install my-release helm/umbrella/. --dry-run --debug # режим отладки
+helm install my-release helm/umbrella/. -n my-microservice # namespace указывать явно, чтобы zipkin понял!
+helm install my-release helm/umbrella/. -n my-microservice --dry-run --debug # режим отладки
+# helm upgrade my-release helm/umbrella/. -n my-microservice
+# helm upgrade my-release helm/umbrella/. --dry-run --debug -n my-microservice
 
 helm list # Просмотр всех релизов
 helm status my-release # проверка статуса
@@ -46,3 +59,13 @@ kubectl rollout restart deployments -n my-microservice # переустанов�
 # останавливаем и удаляем окружение
 # minikube stop
 # minikube delete
+
+
+
+# Для проверки переменных окружения конфигмап и секретов заходим в любой под и делаем:
+TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)
+
+curl -k -H "Authorization: Bearer $TOKEN" https://kubernetes.default.svc/api/v1/namespaces/my-microservice/configmaps/microservice-cfg
+
+curl -k -H "Authorization: Bearer $TOKEN"
+  https://kubernetes.default.svc/api/v1/namespaces/my-microservice/secrets/db-secrets

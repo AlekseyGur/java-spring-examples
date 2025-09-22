@@ -1,7 +1,9 @@
 package ru.alexgur.firstapp;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.core.env.Environment;
+import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import ru.alexgur.interactionapi.api.SecondServiceClient;
@@ -11,19 +13,30 @@ import ru.alexgur.interactionapi.dto.ResponceDto;
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 @RestController
 @RequiredArgsConstructor
 public class Controller {
-    private final Environment environment;
     private final SecondServiceClient secondServiceClient;
 
+    // Эти данные загружаются из ConfigMap, который доступен в папке /configs
+    @Value("${greeter.message}")
+    private String greeterMessage;
+
+    // Эти данные берём из секрета, который записан в переменные окружения
+    @Value("${DATABASE_USERNAME}")
+    private String dbName;
+
     @GetMapping("/")
-    public ResponceDto getEcho(RequestDto req) {
-        return new ResponceDto("first-server", req.getText(), 200);
+    public ResponceDto getInfo() {
+        return new ResponceDto("first-server",
+                "Msg from application.yaml: " + greeterMessage + "; db username: " + dbName,
+                200);
     }
 
     @GetMapping("/hello")
     public ResponceDto checkSecondService() {
+
         ResponceDto hello = secondServiceClient.getHello();
         String res = "First server got msg from second server's instance: " + hello.getText();
         return new ResponceDto("first-server", res, hello.getStatusCode());

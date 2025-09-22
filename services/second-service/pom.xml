@@ -98,6 +98,21 @@
 			<artifactId>spring-cloud-starter-kubernetes-client-all</artifactId>
 			<!-- все функции для клиентов на основе Kubernetes Java-->
 		</dependency>
+
+		<!-- zipkin -->
+		<dependency>
+			<groupId>io.micrometer</groupId>
+			<artifactId>micrometer-tracing-bridge-brave</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>io.zipkin.reporter2</groupId>
+			<artifactId>zipkin-reporter-brave</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>io.github.openfeign</groupId>
+			<artifactId>feign-micrometer</artifactId>
+			<!-- если не добавить это, то parentid всегда null при отправке через openfeign-->
+		</dependency>
 	</dependencies>
 
 	<build>

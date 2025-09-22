@@ -11,17 +11,23 @@ spring:
         read-timeout: 10000ms      # Таймаут чтения данных
       reload:
         enabled: true #  авто-перезагрузка
-      secrets: # Получение секретов
-        enabled: true # Включаем получение секретов
-        namespace: default # Имя пространства имен (namespace)
-        sources: # Список секретов
-          - name: db-secrets # Название секрета
-      config: # Загрузка конфигураций
-        enabled: true # Включаем чтение конфигураций из Kubernetes
-        namespace: default # Имя пространства имен (namespace)
-        sources: # Источники ConfigMap
-          - name: microservice-cfg # Название ConfigMap
+        mode: polling
+        period: 10s
       discovery: # Сервис Discovery
         enabled: true # Активируем механизм обнаружения сервисов
         allNamespaces: false # Ограничиваем сканирование сервисов одним пространством имен
         serviceNameResolverStrategy: SIMPLE # Простая стратегия разрешения имени сервиса
+
+## Перенесено в ConfigMap (можно оставить и тут) ->
+# management:
+#   tracing:
+#     enabled: true
+#     sampling:
+#       probability: 1.0
+#   zipkin:
+#     tracing:
+#       endpoint: http://zipkin:9411/api/v2/spans
+#   endpoints:
+#     web:
+#       exposure:
+#         include: health,info,metrics

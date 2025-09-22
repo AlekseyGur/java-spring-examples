@@ -31,12 +31,6 @@ resources:
     memory: "512Mi"
     cpu: "0.5"
 
-# Конфигурационные карты и секреты
-configMaps:
-  name: microservice-cfg
-secrets:
-  name: db-secrets
-
 # Настройки сервиса
 service:
   type: ClusterIP
@@ -46,3 +40,9 @@ service:
     protocol: TCP
     port: 80
     targetPort: 80
+
+# Конфигурационные карты и секреты
+configMap:
+  name: microservice-cfg
+secrets:
+  name: db-secrets
