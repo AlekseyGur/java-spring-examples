@@ -12,7 +12,7 @@ data:
       zipkin:
         base-url: http://zipkin:9411
         enabled: true
-      
+    
     management:
       tracing:
         enabled: true
@@ -24,9 +24,16 @@ data:
       endpoints:
         web:
           exposure:
-            include: health,info,circuitbreakers,metrics
+            include: health,info,circuitbreakers,metrics,prometheus
         health:
           show-details: always
+        prometheus:
+          enabled: true
+      metrics:
+        export:
+          prometheus:
+            enabled: true
+            step: 2m
     
     logging:
       level:

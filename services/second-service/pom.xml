@@ -113,6 +113,12 @@
 			<artifactId>feign-micrometer</artifactId>
 			<!-- если не добавить это, то parentid всегда null при отправке через openfeign-->
 		</dependency>
+
+        <!-- prometheus -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
 	</dependencies>
 
 	<build>

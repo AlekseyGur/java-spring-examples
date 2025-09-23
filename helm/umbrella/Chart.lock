@@ -14,5 +14,11 @@ dependencies:
 - name: zipkin
   repository: https://openzipkin.github.io/zipkin-helm/
   version: 0.4.0
-digest: sha256:8b236b3b5b8b285d93bbbc63c86f694cb736ea0eca1e3370364d5f0467301310
-generated: "2025-09-22T13:48:21.567760187+03:00"
+- name: prometheus
+  repository: https://prometheus-community.github.io/helm-charts
+  version: 27.39.0
+- name: grafana
+  repository: https://grafana.github.io/helm-charts
+  version: 10.0.0
+digest: sha256:f64a14ce7bfa3f97f4e88744d7b028fbd3cb4dab832a1f060384af43b24a14ff
+generated: "2025-09-23T11:43:22.193992956+03:00"

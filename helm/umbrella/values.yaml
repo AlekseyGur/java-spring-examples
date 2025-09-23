@@ -1,12 +1,10 @@
 global:
   namespace: my-microservice
 
-# Common Configurations
 commonConfigs:
   postgresqlUsername: admin
   postgresqlPassword: securepassword123
 
-# Ingress Settings
 ingress:
   enabled: true
   hosts:
@@ -15,7 +13,6 @@ ingress:
         - path: "/"
           pathType: Prefix
 
-# First Service
 firstService:
   replicaCount: 1
   image:
@@ -30,7 +27,6 @@ firstService:
       memory: "512Mi"
       cpu: "0.5"
 
-# Second Service
 secondService:
   replicaCount: 2
   image:
@@ -45,7 +41,6 @@ secondService:
       memory: "512Mi"
       cpu: "0.5"
 
-# zipkin
 zipkin:
   fullnameOverride: "zipkin"
   deployment:
@@ -63,3 +58,67 @@ zipkin:
     limits:
       cpu: 200m
       memory: 512Mi
+
+
+prometheus:
+  server:
+    global:
+      scrape_interval: 15s
+
+  extraScrapeConfigs: |
+    - job_name: 'spring-app'
+      metrics_path: /actuator/prometheus
+      static_configs:
+        - targets:
+          - first-service:80
+          - second-service:80
+
+grafana:
+  fullnameOverride: "grafana"
+  enabled: true
+  adminUser: admin
+  adminPassword: admin
+  service:
+    type: ClusterIP
+    port: 3000
+    targetPort: 3000
+  ingress:
+    enabled: false
+
+  datasources:
+    datasources.yaml:
+      apiVersion: 1
+      datasources:
+        - name: Prometheus
+          type: prometheus
+          access: proxy
+          url: http://my-release-prometheus-server
+          isDefault: true
+
+  dashboardProviders:
+    dashboardproviders.yaml:
+      apiVersion: 1
+      providers:
+        - name: default
+          orgId: 1
+          folder: ''
+          type: file
+          disableDeletion: false
+          editable: true
+          options:
+            path: /var/lib/grafana/dashboards/default
+
+  dashboards:
+    default:
+      spring-boot:
+        gnetId: 10280
+        revision: 1
+        datasource: Prometheus
+      jvm-overview:
+        gnetId: 4701
+        revision: 2
+        datasource: Prometheus
+
+  persistence:
+    enabled: true
+    size: 1Gi

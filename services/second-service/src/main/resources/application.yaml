@@ -20,6 +20,18 @@ spring:
 
 ## Перенесено в ConfigMap (можно оставить и тут) ->
 # management:
+#  metrics:
+#    export:
+#      prometheus:
+#        # Интервал сбора метрик в 2 минуты
+#        step: 2m
+#   endpoints:
+#     web:
+#       exposure:
+#         include: prometheus,health,info,metrics
+
+## Перенесено в ConfigMap (можно оставить и тут) ->
+# management:
 #   tracing:
 #     enabled: true
 #     sampling:

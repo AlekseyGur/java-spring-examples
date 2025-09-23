@@ -1,7 +1,7 @@
-# k8s-helm-ingress-dns-configmap-secrets-zipkin
+# k8s-helm-ingress-dns-configmap-secrets-zipkin-feign-prometheus-grafna
 
-Заготовка для k8s-helm-ingress-dns-configmap-secrets-zipkin-feign
+Заготовка для k8s-helm-ingress-dns-configmap-secrets-zipkin-feign-prometheus-grafna
 
-Проект представляет собой заготовку для быстрой организации микросервисной архитектуры на базе Kubernetes с применением Helm, Ingress, динамического DNS, централизованной конфигурации (ConfigMap), защищённых секретов (Secrets), распределённого трейсинга с помощью Zipkin и реализации клиентского слоя для удалённых вызовов посредством Feign.
+Данные метрик собираюстся через prometheus и отображаются в grafna
 
 В файле refresh_pods.sh скрипты для пересборки сервисов и конфигов.

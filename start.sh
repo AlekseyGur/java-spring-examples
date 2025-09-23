@@ -37,6 +37,8 @@ kubectl create namespace my-microservice
 
 # Проброс порта
 kubectl port-forward deployment/zipkin 9411:9411 -n my-microservice
+kubectl port-forward svc/grafana 3000:3000 -n my-microservice
+kubectl port-forward svc/my-release-prometheus-server 4000:80 -n my-microservice
 # kubectl port-forward pod/my-release-zipkin-89ffcbd97-rq899 9411:9411 -n my-microservice
 
 # готовим helm umbrella
@@ -53,7 +55,7 @@ helm list # Просмотр всех релизов
 helm status my-release # проверка статуса
 # helm rollback my-release <версия>  # Откат к предыдущей версии
 # helm upgrade my-release helm/umbrella/. # Обновление
-# helm uninstall my-release # Удаление
+# helm uninstall my-release -n my-microservice # Удаление
 kubectl rollout restart deployments -n my-microservice # переустановка
 
 # останавливаем и удаляем окружение
