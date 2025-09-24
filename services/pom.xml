@@ -15,7 +15,6 @@
     <modules>
         <module>first-service</module>
         <module>second-service</module>
-        <module>services-interaction-api</module>
     </modules>
 
 </project>

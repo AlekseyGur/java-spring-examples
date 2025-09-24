@@ -1,15 +1,25 @@
 kubectl create namespace my-microservice
+helm uninstall my-release -n my-microservice
+
 eval $(minikube docker-env) && \
 ./mvnw clean && \
-./mvnw install -f ./services/services-interaction-api/pom.xml && \
 ./mvnw package && \
+helm dependency build helm/umbrella/. -n my-microservice && \
 helm dependency update helm/umbrella/. -n my-microservice && \
-# helm dependency build helm/umbrella/. -n my-microservice && \
 helm lint helm/umbrella/. -n my-microservice && \
 docker build -t first-service:latest ./services/first-service && \
 docker build -t second-service:latest ./services/second-service && \
-helm upgrade my-release helm/umbrella/. -n my-microservice && \
-kubectl delete pod -l app=first-service -n my-microservice --wait=false && \
-kubectl delete pod -l app=second-service -n my-microservice --wait=false && \
-kubectl delete pod -l app=grafna -n my-microservice --wait=false && \
-kubectl delete pod -l app=prmetheus-server -n my-microservice --wait=false
+{
+    if [[ $(helm list -n my-microservice --short | grep "my-release" | wc -l) == "0" ]]; then
+        echo "Устанавливаем новый релиз my-release..."
+        helm install my-release helm/umbrella/. -n my-microservice
+    else 
+        echo "Обновляем существующий релиз my-release..."
+        helm upgrade my-release helm/umbrella/. -n my-microservice && \
+        kubectl delete pod -l app=first-service -n my-microservice --wait=false && \
+        kubectl delete pod -l app=second-service -n my-microservice --wait=false && \
+        kubectl delete pod -l app=grafna -n my-microservice --wait=false && \
+        kubectl delete pod -l app=kafka -n my-microservice --wait=false && \
+        kubectl delete pod -l app=prmetheus-server -n my-microservice --wait=false
+    fi
+}

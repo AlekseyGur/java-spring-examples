@@ -17,29 +17,14 @@ spring:
         enabled: true # Активируем механизм обнаружения сервисов
         allNamespaces: false # Ограничиваем сканирование сервисов одним пространством имен
         serviceNameResolverStrategy: SIMPLE # Простая стратегия разрешения имени сервиса
-
-## Перенесено в ConfigMap (можно оставить и тут) ->
-# management:
-#  metrics:
-#    export:
-#      prometheus:
-#        # Интервал сбора метрик в 2 минуты
-#        step: 2m
-#   endpoints:
-#     web:
-#       exposure:
-#         include: prometheus,health,info,metrics
-
-## Перенесено в ConfigMap (можно оставить и тут) ->
-# management:
-#   tracing:
-#     enabled: true
-#     sampling:
-#       probability: 1.0
-#   zipkin:
-#     tracing:
-#       endpoint: http://zipkin:9411/api/v2/spans
-#   endpoints:
-#     web:
-#       exposure:
-#         include: health,info,metrics
+  kafka:
+    bootstrap-servers: my-release-kafka:9092
+    listener:
+      concurrency: 1 # количество потоков прослушки
+    consumer:
+      topic: all_msg_types
+      auto-offset-reset: latest # earliest / latest
+      # client-id: consumer-1
+      group-id: consumers-group-1
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer

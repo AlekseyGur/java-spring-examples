@@ -32,6 +32,7 @@ kubectl create namespace my-microservice
 
 # Установка zipkin: https://github.com/openzipkin/zipkin-helm
 # helm repo add zipkin https://zipkin.io/zipkin-helm
+# helm repo add bitnami https://charts.bitnami.com/bitnami
 # helm repo update
 # helm install zipkin zipkin/zipkin -n my-microservice
 

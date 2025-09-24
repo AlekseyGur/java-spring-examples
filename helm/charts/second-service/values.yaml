@@ -3,7 +3,7 @@ serviceName: second-service
 namespace: my-microservice
 
 # Настройки деплоймента
-replicas: 2
+replicas: 1
 image:
   name: second-service
   tag: latest

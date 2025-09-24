@@ -1,10 +1,6 @@
 global:
   namespace: my-microservice
 
-commonConfigs:
-  postgresqlUsername: admin
-  postgresqlPassword: securepassword123
-
 ingress:
   enabled: true
   hosts:
@@ -28,7 +24,7 @@ firstService:
       cpu: "0.5"
 
 secondService:
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: second-service
     tag: latest
@@ -41,84 +37,70 @@ secondService:
       memory: "512Mi"
       cpu: "0.5"
 
-zipkin:
-  fullnameOverride: "zipkin"
-  deployment:
-    enabled: true
-  replicaCount: 1
-  service:
-    name: zipkin
-    type: ClusterIP
-    port: 9411
-    targetPort: 9411 
-  resources:
-    requests:
-      cpu: 100m
-      memory: 256Mi
-    limits:
-      cpu: 200m
-      memory: 512Mi
+kafka:
+  # nameOverride: "kafka"
+  # fullnameOverride: "kafka"
+  # clusterId: "this-cluster-id" # тут поставить id кластера, иначе не подгрузятся сохраненные данные
 
+  # service:
+  #   type: ClusterIP
+  #   port: 9092
 
-prometheus:
-  server:
-    global:
-      scrape_interval: 15s
+  # resources:
+  #   requests:
+  #     memory: 512Mi
+  #     cpu: 250m
+  #   limits:
+  #     memory: 1Gi
+  #     cpu: 500m
 
-  extraScrapeConfigs: |
-    - job_name: 'spring-app'
-      metrics_path: /actuator/prometheus
-      static_configs:
-        - targets:
-          - first-service:80
-          - second-service:80
+  security:
+    auth:
+      enabled: false
+    protocol: PLAINTEXT # Без шифрования и аутентификации — для внутреннего трафика в кластере
 
-grafana:
-  fullnameOverride: "grafana"
-  enabled: true
-  adminUser: admin
-  adminPassword: admin
-  service:
-    type: ClusterIP
-    port: 3000
-    targetPort: 3000
-  ingress:
-    enabled: false
+  listeners:
+    client:
+      protocol: PLAINTEXT # Без шифрования и аутентификации — для внутреннего трафика в кластере
 
-  datasources:
-    datasources.yaml:
-      apiVersion: 1
-      datasources:
-        - name: Prometheus
-          type: prometheus
-          access: proxy
-          url: http://my-release-prometheus-server
-          isDefault: true
+  auth:
+    enabled: false # в продакшене включи SASL/SCRAM или TLS
 
-  dashboardProviders:
-    dashboardproviders.yaml:
-      apiVersion: 1
-      providers:
-        - name: default
-          orgId: 1
-          folder: ''
-          type: file
-          disableDeletion: false
-          editable: true
-          options:
-            path: /var/lib/grafana/dashboards/default
+  # # kraft:
+  # #   enabled: true
 
-  dashboards:
-    default:
-      spring-boot:
-        gnetId: 10280
-        revision: 1
-        datasource: Prometheus
-      jvm-overview:
-        gnetId: 4701
-        revision: 2
-        datasource: Prometheus
+  # replicaCount: 1 # для продакшина поставить >= 3
 
-  persistence:
-    enabled: true
-    size: 1Gi
+  # controller:
+  #   replicaCount: 1
+
+  # persistence:
+  #   enabled: true
+  #   size: 8Gi # в продакшене — 50-100+ GiB
+
+  # autoCreateTopicsEnable: false
+
+  # externalAccess:
+  #   enabled: false # доступ только в кластере
+
+  # provisioning:
+  #   enabled: true
+  #   topics:
+  #     - name: all_msg_types
+  #       partitions: 1 # для продакшина поставить >= 3 для параллелизма
+  #       replicationFactor: 1
+  #       config:
+  #         retention.ms: 604800000 # 7 дней
+  #         cleanup.policy: delete
+  #     - name: error
+  #       partitions: 1
+  #       replicationFactor: 1
+  #       config:
+  #         retention.ms: 259200000 # 3 дня
+  #         cleanup.policy: delete
+  #     - name: warning
+  #       partitions: 1
+  #       replicationFactor: 1
+  #       config:
+  #         retention.ms: 259200000 # 3 дня
+  #         cleanup.policy: delete

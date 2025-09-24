@@ -37,15 +37,16 @@ data:
     
     logging:
       level:
-        root: INFO
-        com.github.resilience4j: DEBUG
-        org.springframework.web: DEBUG
-        feign: DEBUG
-        feign.client: DEBUG
-        feign.codec: DEBUG
-        org.springframework.cloud.netflix.feign: DEBUG
-        org.springframework.cloud.openfeign: DEBUG
-        io.micrometer.tracing: DEBUG
+        # root: INFO # именно это определяем в файле Log4j2.xml!
+        org.apache.kafka: INFO
+        com.github.resilience4j: INFO
+        org.springframework.web: INFO
+        feign: INFO
+        feign.client: INFO
+        feign.codec: INFO
+        org.springframework.cloud.netflix.feign: INFO
+        org.springframework.cloud.openfeign: INFO
+        io.micrometer.tracing: INFO
 
     feign:
       logger:
@@ -64,7 +65,7 @@ data:
   #   management.zipkin.tracing.endpoint=http://zipkin:9411/api/v2/spans
   #   management.endpoint.health.show-details=always
   #   management.endpoints.web.exposure.include=*
-  #   logging.level.root=INFO
+  #   logging.level.root=INFO # именно это определяем в файле Log4j2.xml!
   #   logging.level.com.github.resilience4j=DEBUG
   #   logging.level.org.springframework.web=DEBUG
   #   logging.level.feign=DEBUG

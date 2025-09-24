@@ -11,14 +11,8 @@ dependencies:
 - name: second-service
   repository: file://../charts/second-service
   version: 0.1.0
-- name: zipkin
-  repository: https://openzipkin.github.io/zipkin-helm/
-  version: 0.4.0
-- name: prometheus
-  repository: https://prometheus-community.github.io/helm-charts
-  version: 27.39.0
-- name: grafana
-  repository: https://grafana.github.io/helm-charts
-  version: 10.0.0
-digest: sha256:f64a14ce7bfa3f97f4e88744d7b028fbd3cb4dab832a1f060384af43b24a14ff
-generated: "2025-09-23T11:43:22.193992956+03:00"
+- name: kafka
+  repository: oci://registry-1.docker.io/bitnamicharts
+  version: 32.4.3
+digest: sha256:b63a1b6500efc9437fd3247a18d7094c029449e3cffad1531c9b7413cfec9d3c
+generated: "2025-09-24T13:55:07.95228999+03:00"
