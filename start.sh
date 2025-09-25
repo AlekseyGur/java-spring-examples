@@ -30,12 +30,6 @@ docker build -t second-service:latest ./services/second-service
 # создать пространство имен
 kubectl create namespace my-microservice
 
-# Установка zipkin: https://github.com/openzipkin/zipkin-helm
-# helm repo add zipkin https://zipkin.io/zipkin-helm
-# helm repo add bitnami https://charts.bitnami.com/bitnami
-# helm repo update
-# helm install zipkin zipkin/zipkin -n my-microservice
-
 # Проброс порта
 kubectl port-forward deployment/zipkin 9411:9411 -n my-microservice
 kubectl port-forward svc/grafana 3000:3000 -n my-microservice
