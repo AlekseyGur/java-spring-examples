@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: logstash-pipeline-config
+  namespace: my-microservice
+data:
+  logstash.conf: |
+    input {
+      kafka {
+        bootstrap_servers => "my-release-kafka:9092"
+        topics => ["all_msg_types"]
+        codec => json
+        auto_offset_reset => "latest"
+        group_id => "logstash-group-1"
+      }
+    }
+
+    filter {
+      mutate { uppercase => [ "level" ] }
+      if [level] in ["ERROR", "ERR", "FATAL", "SEVERE"] {
+        mutate { add_field => { "[@metadata][target_topic]" => "error" } }
+      } else if [level] in ["WARN", "WARNING"] {
+        mutate { add_field => { "[@metadata][target_topic]" => "warning" } }
+      } else {
+        drop {}
+      }
+    }
+
+    output {
+      kafka {
+        bootstrap_servers => "my-release-kafka:9092"
+        topic_id => "%{[@metadata][target_topic]}"
+        codec => json
+      }
+      
+      elasticsearch {
+        hosts => ["http://elasticsearch:9200"]
+        index => "logs-%{+YYYY-MM-dd}"
+        retry_on_conflict => 3
+        # user => "elastic"
+        # password => "elastic"
+        # action => "create"
+        # ssl_enabled => false
+        # ssl_verification_mode => "none"
+      }
+
+      # Для отладки
+      # stdout { codec => rubydebug }
+    }

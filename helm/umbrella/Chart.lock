@@ -14,5 +14,14 @@ dependencies:
 - name: kafka
   repository: oci://registry-1.docker.io/bitnamicharts
   version: 32.4.3
-digest: sha256:b63a1b6500efc9437fd3247a18d7094c029449e3cffad1531c9b7413cfec9d3c
-generated: "2025-09-24T13:55:07.95228999+03:00"
+- name: logstash
+  repository: oci://registry-1.docker.io/bitnamicharts
+  version: 7.0.11
+- name: elasticsearch
+  repository: file://../charts/elasticsearch
+  version: 8.5.1
+- name: kibana
+  repository: file://../charts/kibana
+  version: 8.5.1
+digest: sha256:6e3b049349972cf9f01752ba6396d04b9c107fc5151c0f45a9a07fd957ac24a7
+generated: "2025-09-26T09:45:56.080265129+03:00"

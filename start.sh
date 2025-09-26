@@ -58,11 +58,3 @@ kubectl rollout restart deployments -n my-microservice # переустанов�
 # minikube delete
 
 
-
-# Для проверки переменных окружения конфигмап и секретов заходим в любой под и делаем:
-TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)
-
-curl -k -H "Authorization: Bearer $TOKEN" https://kubernetes.default.svc/api/v1/namespaces/my-microservice/configmaps/microservice-cfg
-
-curl -k -H "Authorization: Bearer $TOKEN"
-  https://kubernetes.default.svc/api/v1/namespaces/my-microservice/secrets/db-secrets

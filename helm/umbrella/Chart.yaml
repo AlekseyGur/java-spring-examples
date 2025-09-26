@@ -17,19 +17,29 @@ dependencies:
   - name: second-service
     version: 0.1.0
     repository: file://../charts/second-service
+
   - name: kafka
     version: 32.4.3
     repository: oci://registry-1.docker.io/bitnamicharts
     # Официальный репозиторий Bitnami прекратил поддержку
     # публичного Helm-репозитория с апреля 2024 года:
     # repository: "https://charts.bitnami.com/bitnami"
-  
-  # - name: logstash
-  #   version: 8.5.1
-  #   repository: "https://helm.elastic.co"
-  # - name: elasticsearch
-  #   version: 8.5.1
-  #   repository: "https://helm.elastic.co"
-  # - name: kibana
-  #   version: 8.5.1
-  #   repository: "https://helm.elastic.co"
+
+  - name: logstash
+    version: 7.0.11
+    repository: oci://registry-1.docker.io/bitnamicharts
+    # https://artifacthub.io/packages/helm/elastic/logstash
+
+  - name: elasticsearch
+    version: 8.5.1
+    repository: file://../charts/elasticsearch
+    # repository: oci://europe-docker.pkg.dev/elastic/helm
+    # repository: oci://registry-1.docker.io/elastic/elasticsearch
+    # https://artifacthub.io/packages/helm/elastic/elasticsearch
+
+  - name: kibana
+    version: 8.5.1
+    repository: file://../charts/kibana
+    # repository: oci://europe-docker.pkg.dev/elastic/helm
+    # repository: oci://registry-1.docker.io/elastic/kibana
+    # https://artifacthub.io/packages/helm/elastic/kibana

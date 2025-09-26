@@ -37,7 +37,7 @@ data:
     
     logging:
       level:
-        # root: INFO # именно это определяем в файле Log4j2.xml!
+        root: INFO 
         org.apache.kafka: INFO
         com.github.resilience4j: INFO
         org.springframework.web: INFO
@@ -57,6 +57,7 @@ data:
             loggerLevel: FULL
 
 
+  # именно это определяем в файле Log4j2.xml!
   # Тут можно указать сразу несколько файлов разных форматов
   # Но учесть что application.* и bootstrap.* читаются в первую очередь
   # application.properties: |-

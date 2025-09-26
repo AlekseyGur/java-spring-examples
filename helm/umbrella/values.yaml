@@ -41,21 +41,13 @@ kafka:
   # nameOverride: "kafka"
   # fullnameOverride: "kafka"
 
-  # clusterId: "this-cluster-id" 
+  clusterId: "this-cluster-id" 
   # - Тут поставить id кластера, иначе не подгрузятся сохраненные данные 
   # (они подгрузятся только если persistence.enabled: true)
 
-  service:
-    type: ClusterIP
-    port: 9092
-
-  resources:
-    requests:
-      memory: 512Mi
-      cpu: 250m
-    limits:
-      memory: 1Gi
-      cpu: 500m
+  env:
+    - name: KAFKA_HEAP_OPTS
+      value: "-XX:MaxRAMPercentage=90.0"
 
   listeners:
     # PLAINTEXT - Без шифрования и аутентификации — для внутреннего трафика в кластере
@@ -68,11 +60,31 @@ kafka:
     external:
       protocol: PLAINTEXT
 
+  kraft:
+    enabled: true
+    
+  service:
+    type: ClusterIP
+    port: 9092
+
   controller:
-    replicaCount: 3
+    # replicaCount: 1
     persistence:
-      enabled: false # хранить ли данные постоянно, чтобы не терять их при перезагрузке
-      # size: 8Gi # в продакшене — 50-100+ GiB
+      enabled: true # хранить ли данные постоянно, чтобы не терять их при перезагрузке
+      size: 8Gi # в продакшене — 50-100+ GiB
+      
+    resources:
+      requests:
+        memory: "2Gi"
+        cpu: "500m"
+      limits:
+        memory: "4Gi"
+        cpu: "2" 
+
+    readinessProbe:
+      initialDelaySeconds: 60
+      periodSeconds: 20
+      timeoutSeconds: 5
 
   externalAccess:
     enabled: false # доступ только в кластере
@@ -81,24 +93,69 @@ kafka:
     enabled: true
     waitForKafka: true
     useHelmHooks: true
-    numPartitions: 3          # значение по умолчанию, если не указано в топике
-    replicationFactor: 1      # должно быть <= количества брокеров (у вас controller.replicaCount=3 → можно 1, 2 или 3)
+    # numPartitions: 1          # значение по умолчанию, если не указано в топике
+    # replicationFactor: 1      # должно быть <= количества брокеров (controller.replicaCount)
     topics:
       - name: all_msg_types
-        # partitions: 3
+        # partitions: 1
         # replicationFactor: 1
         config:
           retention.ms: "604800000"   # 7 дней (Кавычки у значения обязательны!)
           cleanup.policy: delete
       - name: error
-        # partitions: 3
+        # partitions: 1
         # replicationFactor: 1
         config:
           retention.ms: "259200000"   # 3 дня (Кавычки у значения обязательны!)
           cleanup.policy: delete
       - name: warning
-        # partitions: 3
+        # partitions: 1
         # replicationFactor: 1
         config:
           retention.ms: "259200000"   # 3 дня (Кавычки у значения обязательны!)
           cleanup.policy: delete    
+
+logstash:
+  enabled: true
+
+  http:
+    enabled: false
+    
+  resources:
+    requests:
+      memory: "1Gi"
+      cpu: "500m"
+    limits:
+      memory: "2Gi"
+      cpu: "1"
+
+  extraVolumeMounts:
+    - name: logstash-pipeline
+      mountPath: /bitnami/logstash/pipeline/logstash.conf
+      subPath: logstash.conf
+
+  extraVolumes:
+    - name: logstash-pipeline
+      configMap:
+        name: logstash-pipeline-config
+
+elasticsearch:
+  enabled: true
+  masterService: "elasticsearch"
+  replicas: 1
+  minimumMasterNodes: 1
+  esJavaOpts: "-Xmx1g -Xms1g"
+  image: "docker.io/library/elasticsearch" # Иначе потянет из Amazone, который заблокирован
+  imageTag: "8.5.1"
+  antiAffinity: "soft"
+  clusterHealthCheckParams: "wait_for_status=yellow&timeout=30s" # yellow, т.к. для 1 реплики невозможен статус green
+  esConfig:
+    elasticsearch.yml: |
+      xpack.security.enabled: true
+      xpack.security.http.ssl.enabled: true
+      xpack.security.transport.ssl.enabled: true
+
+kibana:
+  enabled: true
+  replicaCount: 1
+  elasticsearchHosts: "https://elasticsearch:9200"

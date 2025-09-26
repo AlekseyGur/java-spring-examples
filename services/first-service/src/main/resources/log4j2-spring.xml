@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Имя этого файла log4j2-spring.xml с суффиком -spring,
+который нужен специально, чтобы загружать его чуть позже
+самого spring. Но если указать название файла как log4j2.xml,
+то не будет работать подстановка значений из application.*,
+потому что они ещё не загрузились.
+-->
+<Configuration status="WARN"> <!-- Уровень внутренних логов Log4j2 -->
+    <Appenders>
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="%d{HH:mm:ss.SSS} %-5level - %msg" />
+        </Console>
+
+        <!-- Синхронный Kafka-аппендер (реальная отправка) -->
+        <Kafka name="KafkaSync" topic="all_msg_types" syncSend="false">
+            <Property name="bootstrap.servers">my-release-kafka:9092</Property>
+            <Property name="linger.ms">1000</Property>
+            <!-- Опционально: добавьте таймауты для большей устойчивости -->
+            <Property name="max.block.ms">5000</Property>
+            <Property name="request.timeout.ms">5000</Property>
+
+            <!-- Используем json (чтобы обрабатывать логи через logstash) -->
+            <JsonLayout />
+
+            <!-- Используем свой формат -->
+            <!-- <PatternLayout
+                pattern="%d{HH:mm:ss.SSS} %-5level
+            [${spring:spring.application.name}/%c{1}#%M/%L/%X{traceId}/%X{spanId}]: %msg" /> -->
+            <!-- <PatternLayout pattern="%d{ISO8601} [%t] %-5p %c %x - %m%n" /> -->
+        </Kafka>
+
+        <!-- Асинхронная обёртка — НЕ блокирует старт приложения -->
+        <Async name="Kafka" includeLocation="true">
+            <AppenderRef ref="KafkaSync" />
+        </Async>
+    </Appenders>
+
+    <Loggers>
+        <Root level="INFO">
+            <!-- 
+            level="warn" - Уровень логов, которые отправляем в Kafka.
+            Уровень root лога может быть переопределён в application.* файле:
+            logging.level.root=INFO 
+            -->
+            <AppenderRef ref="Kafka" />
+            <!-- <AppenderRef ref="Console" /> -->
+        </Root>
+        <Logger name="org.apache.kafka" level="INFO" additivity="false">
+            <AppenderRef ref="Console" />
+        </Logger>
+    </Loggers>
+</Configuration>
